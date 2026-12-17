@@ -1,0 +1,2090 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Search, MapPin, Calendar, Clock, Heart, Share2, ExternalLink,
+  Sun, Moon, Sparkles, Compass, Filter, Plus, Trash2, Edit3,
+  CheckCircle2, XCircle, AlertCircle, Send, Star, Menu, X,
+  ChevronLeft, ChevronRight, Users, Baby, Trees, Building2,
+  Waves, Utensils, ShoppingBag, Trophy, Landmark, Gift,
+  LayoutDashboard, FileText, MessageSquare, ArrowRight, ShieldCheck,
+  Info, Eye, EyeOff, RotateCcw, SlidersHorizontal, Shuffle
+} from 'lucide-react';
+
+// ==========================================
+// 1. INITIAL DATA (Eastern Province ONLY)
+// ==========================================
+const INITIAL_CITIES = [
+  {
+    id: 'dammam',
+    name: 'الدمام',
+    description: 'عاصمة المنطقة الشرقية، تجمع بين الواجهة البحرية الخلابة، الأسواق الحيوية، والحدائق العائلية الواسعة.',
+    gradient: 'from-[#101B2B] via-[#1B3350] to-[#2A4C73]',
+    highlights: ['الواجهة البحرية', 'جزيرة المرجان', 'منتزه الملك فهد']
+  },
+  {
+    id: 'khobar',
+    name: 'الخبر',
+    description: 'وجهة الساحل العصرية، مشهورة بكورنيشها الساحر، المقاهي المختصة، والمراكز التجارية والفعاليات الشبابية.',
+    gradient: 'from-[#0F2027] via-[#203A43] to-[#2C5364]',
+    highlights: ['كورنيش الخبر', 'أجدان ووك', 'شاطئ نصف القمر']
+  },
+  {
+    id: 'dhahran',
+    name: 'الظهران',
+    description: 'مركز الثقافة والإبداع والابتكار في الشرقية، تضم معالم معمارية وثقافية عالمية ومساحات خضراء هادئة.',
+    gradient: 'from-[#141E30] via-[#243B55] to-[#1E3A5F]',
+    highlights: ['مركز إثراء', 'حديقة الظهران', 'مول الظهران']
+  },
+  {
+    id: 'jubail',
+    name: 'الجبيل',
+    description: 'مدينة الشواطئ الهادئة والحدائق المنسقة، خيار مثالي للطلعات العائلية والأنشطة البحرية طوال العام.',
+    gradient: 'from-[#101B2B] via-[#1A365D] to-[#2B6CB0]',
+    highlights: ['شاطئ الفناتير', 'كورنيش الجبيل', 'واحة الجبيل']
+  },
+  {
+    id: 'alahsa',
+    name: 'الأحساء',
+    description: 'أكبر واحة نخيل في العالم، تجمع بين عبق التاريخ في الأسواق الشعبية، الكهوف الطبيعية، والتراث الأصيل.',
+    gradient: 'from-[#2C1E18] via-[#4A3228] to-[#6B4423]',
+    highlights: ['جبل القارة', 'سوق القيصرية', 'منتزه الأحساء الوطني']
+  },
+  {
+    id: 'qatif',
+    name: 'القطيف',
+    description: 'مدينة التاريخ والبحر، تتميز بواجهتها البحرية الهادئة، الأسواق التراثية، وتجارب المأكولات البحرية.',
+    gradient: 'from-[#102A43] via-[#243B53] to-[#334E68]',
+    highlights: ['كورنيش القطيف', 'القلعة التراثية', 'سوق السمك']
+  },
+  {
+    id: 'rastanura',
+    name: 'رأس تنورة',
+    description: 'لؤلؤة هادئة على الخليج العربي، تشتهر بشاطئها النظيف وأجوائها المناسبة للرحلات العائلية الهادئة.',
+    gradient: 'from-[#0D2137] via-[#1B4268] to-[#2E6B9E]',
+    highlights: ['كورنيش رأس تنورة', 'الشاطئ العائلي']
+  },
+  {
+    id: 'buqayq',
+    name: 'بقيق',
+    description: 'بوابة الشرقية الصحراوية، تجمع بين الأجواء الهادئة والحدائق المحلية والفعاليات الموسمية.',
+    gradient: 'from-[#2A241E] via-[#4B3F32] to-[#6E5D4F]',
+    highlights: ['الحدائق العامة', 'الفعاليات الموسمية']
+  },
+  {
+    id: 'khafji',
+    name: 'الخفجي',
+    description: 'مدينة ساحلية شمال الشرقية، معروفة بكورنيشها الجميل وهوائها النقي وتجارب الصيد والرحلات.',
+    gradient: 'from-[#102027] via-[#1E3B4B] to-[#325E75]',
+    highlights: ['كورنيش الخفجي', 'المتنزهات البحرية']
+  },
+  {
+    id: 'hafaralbatin',
+    name: 'حفر الباطن',
+    description: 'عاصمة الربيع في المملكة، تتألق في مواسم الأمطار والربيع بالكشتات والفعاليات الصحراوية والتسوق.',
+    gradient: 'from-[#2D221C] via-[#4F3B2E] to-[#735743]',
+    highlights: ['المنتزهات الربيعية', 'الأسواق الشعبية']
+  },
+  {
+    id: 'nairyah',
+    name: 'النعيرية',
+    description: 'وجهة الكشتات والرحلات البرية الشهيرة في الشتاء والربيع، وموطن مهرجانات الربيع التراثية.',
+    gradient: 'from-[#2F241D] via-[#544033] to-[#7A5E4B]',
+    highlights: ['مهرجان ربيع النعيرية', 'الرحلات البرية']
+  }
+];
+
+const CATEGORIES = [
+  { id: 'events', name: 'فعاليات ومهرجانات', icon: Sparkles },
+  { id: 'beaches', name: 'شواطئ وكورنيش', icon: Waves },
+  { id: 'parks', name: 'حدائق ومتنزهات', icon: Trees },
+  { id: 'dining', name: 'مطاعم ومقاهي', icon: Utensils },
+  { id: 'shopping', name: 'أسواق ومراكز تجارية', icon: ShoppingBag },
+  { id: 'adventure', name: 'تجارب ومغامرات', icon: Compass },
+  { id: 'kids', name: 'أماكن للأطفال', icon: Baby },
+  { id: 'family', name: 'أماكن عائلية', icon: Users },
+  { id: 'sports', name: 'أنشطة رياضية', icon: Trophy },
+  { id: 'culture', name: 'متاحف وثقافة', icon: Landmark },
+  { id: 'free', name: 'أماكن مجانية', icon: Gift },
+  { id: 'tours', name: 'رحلات وتجارب سياحية', icon: MapPin },
+];
+
+const INITIAL_ITEMS = [
+  {
+    id: 'item-1',
+    title: 'كورنيش الخبر الشمالي وأجدان ووك',
+    cityId: 'khobar',
+    district: 'الواجهة البحرية',
+    category: 'beaches',
+    description: 'واجهة بحرية نابضة بالحياة تضم ممشى واسعاً على الخليج العربي، جلسات عائلية، مطاعم ومقاهي عالمية، ومناطق ألعاب للأطفال.',
+    price: 0,
+    isFree: true,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'outdoor',
+    audience: ['عائلة', 'شباب/أصدقاء', 'مع أطفال', 'لحالي'],
+    timing: 'اليوم',
+    date: 'مفتوح يومياً',
+    hours: '24 ساعة (المطاعم حتى 2:00 ص)',
+    rating: 4.8,
+    views: 1420,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-15',
+    bookingUrl: '',
+    gradient: 'from-[#0F2027] via-[#203A43] to-[#2C5364]'
+  },
+  {
+    id: 'item-2',
+    title: 'مركز الملك عبدالعزيز الثقافي العالمي (إثراء)',
+    cityId: 'dhahran',
+    district: 'الظهران',
+    category: 'culture',
+    description: 'معلم ثقافي ومعماري أيقوني يضم متاحف، مكتبة ضخمة، قاعات سينما، معارض فنية تفاعلية، ومتحف مخصص للأطفال.',
+    price: 0,
+    isFree: true,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'indoor',
+    audience: ['عائلة', 'شباب/أصدقاء', 'مع أطفال', 'لحالي'],
+    timing: 'اليوم',
+    date: 'طوال الأسبوع عدا الأحد',
+    hours: '9:00 ص – 11:00 م',
+    rating: 4.9,
+    views: 2150,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-16',
+    bookingUrl: 'https://www.ithra.com',
+    gradient: 'from-[#141E30] via-[#243B55] to-[#101B2B]'
+  },
+  {
+    id: 'item-3',
+    title: 'الواجهة البحرية بالدمام',
+    cityId: 'dammam',
+    district: 'الشاطئ الغربي',
+    category: 'beaches',
+    description: 'أكبر متنزه بحري في الدمام، يوفر مسارات للمشي والدراجات، مسطحات خضراء واسعة، ومناطق جلوس مناسبة للتجمعات العائلية.',
+    price: 0,
+    isFree: true,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'outdoor',
+    audience: ['عائلة', 'مع أطفال', 'شباب/أصدقاء'],
+    timing: 'اليوم',
+    date: 'مفتوح يومياً',
+    hours: '24 ساعة',
+    rating: 4.7,
+    views: 1180,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-14',
+    bookingUrl: '',
+    gradient: 'from-[#101B2B] via-[#1B3350] to-[#2A4C73]'
+  },
+  {
+    id: 'item-4',
+    title: 'شاطئ الفناتير وواجهة الجبيل البحرية',
+    cityId: 'jubail',
+    district: 'الفناتير - الجبيل الصناعية',
+    category: 'beaches',
+    description: 'شاطئ رملي نظيف ومياه هادئة مثالية للسباحة والرياضات البحرية، مع ممشى مظلل وحدائق ومطاعم قريبة.',
+    price: 0,
+    isFree: true,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'outdoor',
+    audience: ['عائلة', 'مع أطفال', 'شباب/أصدقاء'],
+    timing: 'نهاية الأسبوع',
+    date: 'مفتوح يومياً',
+    hours: '24 ساعة',
+    rating: 4.8,
+    views: 980,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-16',
+    bookingUrl: '',
+    gradient: 'from-[#101B2B] via-[#1A365D] to-[#2B6CB0]'
+  },
+  {
+    id: 'item-5',
+    title: 'حديقة وكهوف جبل القارة',
+    cityId: 'alahsa',
+    district: 'القارة - الأحساء',
+    category: 'adventure',
+    description: 'تكوين صخري طبيعي فريد يتميز بكهوفه الباردة صيفاً والدافئة شتاءً، وممرات إضاءة خلابة وإطلالات على واحة النخيل.',
+    price: 45,
+    isFree: false,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'outdoor',
+    audience: ['عائلة', 'شباب/أصدقاء', 'مع أطفال'],
+    timing: 'نهاية الأسبوع',
+    date: 'طوال الأسبوع',
+    hours: '8:00 ص – 10:00 م',
+    rating: 4.8,
+    views: 1640,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-12',
+    bookingUrl: '',
+    gradient: 'from-[#2C1E18] via-[#4A3228] to-[#6B4423]'
+  },
+  {
+    id: 'item-6',
+    title: 'سوق القيصرية التاريخي',
+    cityId: 'alahsa',
+    district: 'الهفوف',
+    category: 'shopping',
+    description: 'أحد أقدم الأسواق التراثية في المملكة، يجمع بين العمارة الأحسائية التقليدية، الحرف اليدوية، العطور، والمقاهي الشعبية.',
+    price: 0,
+    isFree: true,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'outdoor',
+    audience: ['عائلة', 'شباب/أصدقاء', 'لحالي'],
+    timing: 'اليوم',
+    date: 'يومياً',
+    hours: '9:00 ص – 10:00 م',
+    rating: 4.7,
+    views: 890,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-10',
+    bookingUrl: '',
+    gradient: 'from-[#3E2723] via-[#5D4037] to-[#4E342E]'
+  },
+  {
+    id: 'item-7',
+    title: 'تجربة القوارب والكياك في شاطئ نصف القمر',
+    cityId: 'khobar',
+    district: 'شاطئ نصف القمر',
+    category: 'sports',
+    description: 'نشاط بحري شبابي وعائلي يتيح تجربة التجديف بالكياك أو ركوب الدبابات البحرية وسط أجواء ساحلية رائعة.',
+    price: 95,
+    isFree: false,
+    familyFriendly: true,
+    kidFriendly: false,
+    setting: 'outdoor',
+    audience: ['شباب/أصدقاء', 'عائلة'],
+    timing: 'نهاية الأسبوع',
+    date: 'الخميس - السبت',
+    hours: '2:00 م – 6:30 م',
+    rating: 4.5,
+    views: 740,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-13',
+    bookingUrl: '',
+    gradient: 'from-[#0D3B66] via-[#1B4965] to-[#2C6E91]'
+  },
+  {
+    id: 'item-8',
+    title: 'كورنيش القطيف الجديد وحديقة الرامس',
+    cityId: 'qatif',
+    district: 'الواجهة البحرية',
+    category: 'parks',
+    description: 'ممشى بحري هادئ بمساحات خضراء ومناطق لعب أطفال وأجواء مناسبة للنزهات المسائية الهادئة.',
+    price: 0,
+    isFree: true,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'outdoor',
+    audience: ['عائلة', 'مع أطفال', 'لحالي'],
+    timing: 'اليوم',
+    date: 'مفتوح يومياً',
+    hours: '24 ساعة',
+    rating: 4.6,
+    views: 620,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-11',
+    bookingUrl: '',
+    gradient: 'from-[#102A43] via-[#243B53] to-[#334E68]'
+  },
+  {
+    id: 'item-9',
+    title: 'مقهى مختص وجلسات خارجية بالخبر',
+    cityId: 'khobar',
+    district: 'العقربية',
+    category: 'dining',
+    description: 'تجربة قهوة مختصة وحلويات محلية في جلسات عصرية مريحة تناسب اللقاءات الشبابية والعمل الهادئ.',
+    price: 38,
+    isFree: false,
+    familyFriendly: true,
+    kidFriendly: false,
+    setting: 'indoor',
+    audience: ['شباب/أصدقاء', 'لحالي'],
+    timing: 'اليوم',
+    date: 'يومياً',
+    hours: '7:00 ص – 1:00 ص',
+    rating: 4.6,
+    views: 530,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-16',
+    bookingUrl: '',
+    gradient: 'from-[#232526] via-[#414345] to-[#101B2B]'
+  },
+  {
+    id: 'item-10',
+    title: 'فعالية أمسيات الشتاء والتسوق بالجبيل',
+    cityId: 'jubail',
+    district: 'الميناء التجاري',
+    category: 'events',
+    description: 'فعالية موسمية تجريبية تجمع عربات الطعام المحلية، عروضاً حية، وأركاناً مخصصة للحرفيين والأسر المنتجة.',
+    price: 25,
+    isFree: false,
+    familyFriendly: true,
+    kidFriendly: true,
+    setting: 'outdoor',
+    audience: ['عائلة', 'شباب/أصدقاء', 'مع أطفال'],
+    timing: 'نهاية الأسبوع',
+    date: 'نهاية هذا الأسبوع',
+    hours: '4:00 م – 11:30 م',
+    rating: 4.4,
+    views: 810,
+    status: 'published',
+    isDemo: true,
+    lastUpdated: '2026-12-17',
+    bookingUrl: '',
+    gradient: 'from-[#101B2B] via-[#3A2229] to-[#7A3528]'
+  }
+];
+
+const LEGAL_PAGES = {
+  about: {
+    title: 'من نحن',
+    content: 'منصة «وين نروح؟ | WAYN NROOH» هي مبادرة رقمية سعودية تهدف إلى تسهيل اكتشاف الفعاليات، الأماكن السياحية، والمطاعم والأنشطة في مدن المنطقة الشرقية فقط. نحن حالياً في مرحلة الإطلاق التجريبي (BETA) ونعمل باستمرار على بناء قاعدة بيانات موثوقة ومحدثة بالتعاون مع المجتمع والمنظمين.'
+  },
+  contact: {
+    title: 'اتصل بنا',
+    content: 'يمكنكم التواصل معنا عبر صفحة «شاركنا رأيك» لإرسال الاقتراحات أو الإبلاغ عن أي خطأ، أو عبر صفحة «أضف فعاليتك» لمنظمي الفعاليات. (البريد الرسمي المقترح عند الإطلاق الكامل: hello@waynnrooh.com).'
+  },
+  privacy: {
+    title: 'سياسة الخصوصية',
+    content: 'نحترم خصوصيتك. في هذه النسخة التجريبية، يتم حفظ المفضلة والبيانات المدخلة محلياً في متصفحك (LocalStorage) فقط. عند الانتقال للإطلاق التجاري الكامل، سيتم تطبيق سياسة خصوصية متوافقة مع نظام حماية البيانات الشخصية في المملكة العربية السعودية.'
+  },
+  terms: {
+    title: 'شروط الاستخدام',
+    content: 'تُقدَّم المعلومات في النسخة التجريبية لأغراض العرض والاستكشاف الأولي. يجب التحقق من أوقات العمل والأسعار من الجهة المنظمة أو عبر خرائط Google قبل الزيارة. هذه مسودة أولية تُراجع قانونياً قبل الإطلاق التجاري.'
+  },
+  ads: {
+    title: 'سياسة الإعلانات',
+    content: 'لا تتضمن النسخة التجريبية بوابات دفع إلكتروني مفعّلة حالياً. عند تفعيل الباقات الإعلانية مستقبلاً، سيتم تمييز كل محتوى إعلاني أو مدفوع بشارة «إعلان» واضحة ومستقلة عن المحتوى التحريري.'
+  }
+};
+
+// Safe localStorage helper
+function loadStorage(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+// ==========================================
+// 2. MAIN APP COMPONENT
+// ==========================================
+export default function App() {
+  // Theme & UI State
+  const [darkMode, setDarkMode] = useState(() => loadStorage('wn_darkMode', false));
+  const [activePage, setActivePage] = useState('home'); // home | explore | city | smart | submit | feedback | admin
+  const [selectedCityId, setSelectedCityId] = useState('khobar');
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [legalModal, setLegalModal] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  // Persisted Data State
+  const [cities, setCities] = useState(() => loadStorage('wn_cities', INITIAL_CITIES));
+  const [items, setItems] = useState(() => loadStorage('wn_items', INITIAL_ITEMS));
+  const [favorites, setFavorites] = useState(() => loadStorage('wn_favorites', []));
+  const [organizerRequests, setOrganizerRequests] = useState(() => loadStorage('wn_requests', []));
+  const [feedbackList, setFeedbackList] = useState(() => loadStorage('wn_feedback', []));
+  const [waitlistEmail, setWaitlistEmail] = useState('');
+  const [waitlistConsent, setWaitlistConsent] = useState(false);
+  const [waitlistDone, setWaitlistDone] = useState(false);
+
+  // Search & Filter State (Home Hero + Explore Page)
+  const [filters, setFilters] = useState({
+    keyword: '',
+    cityId: 'all',
+    category: 'all',
+    budget: 'all', // all | free | under50 | 50to150 | over150
+    date: '',
+    familyOnly: false,
+    kidOnly: false,
+    setting: 'all', // all | indoor | outdoor
+    sortBy: 'newest' // newest | price_asc | rating_desc
+  });
+
+  // Smart Finder State
+  const [smartStep, setSmartStep] = useState(1);
+  const [smartPrefs, setSmartPrefs] = useState({
+    cityId: 'all',
+    budget: 'all',
+    audience: 'all',
+    timing: 'all',
+    category: 'all'
+  });
+
+  // Sync to localStorage
+  useEffect(() => saveStorage('wn_darkMode', darkMode), [darkMode]);
+  useEffect(() => saveStorage('wn_cities', cities), [cities]);
+  useEffect(() => saveStorage('wn_items', items), [items]);
+  useEffect(() => saveStorage('wn_favorites', favorites), [favorites]);
+  useEffect(() => saveStorage('wn_requests', organizerRequests), [organizerRequests]);
+  useEffect(() => saveStorage('wn_feedback', feedbackList), [feedbackList]);
+
+  // Load IBM Plex Sans Arabic font
+  useEffect(() => {
+    const linkId = 'ibm-plex-arabic-font';
+    if (!document.getElementById(linkId)) {
+      const link = document.createElement('link');
+      link.id = linkId;
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  const publishedItems = useMemo(() => items.filter(i => i.status === 'published'), [items]);
+
+  const getCityName = (cityId) => cities.find(c => c.id === cityId)?.name || 'المنطقة الشرقية';
+  const getCategoryObj = (catId) => CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+
+  const toggleFavorite = (id, e) => {
+    if (e) e.stopPropagation();
+    setFavorites(prev => {
+      const exists = prev.includes(id);
+      showToast(exists ? 'تمت الإزالة من المفضلة' : 'تمت الإضافة للمفضلة ❤️');
+      return exists ? prev.filter(x => x !== id) : [...prev, id];
+    });
+  };
+
+  const handleSurpriseMe = () => {
+    const pool = publishedItems.filter(item => {
+      if (filters.cityId !== 'all' && item.cityId !== filters.cityId) return false;
+      if (filters.category !== 'all' && item.category !== filters.category) return false;
+      if (filters.budget === 'free' && !item.isFree) return false;
+      if (filters.budget === 'under50' && item.price >= 50) return false;
+      return true;
+    });
+    const list = pool.length > 0 ? pool : publishedItems;
+    if (list.length === 0) return showToast('لا توجد أماكن متاحة حالياً', 'error');
+    const randomItem = list[Math.floor(Math.random() * list.length)];
+    setSelectedItem(randomItem);
+    showToast(`اقترحنا لك: ${randomItem.title} ✨`);
+  };
+
+  const navigateToCity = (cityId) => {
+    setSelectedCityId(cityId);
+    setActivePage('city');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToExplore = (customFilters = {}) => {
+    setFilters(prev => ({ ...prev, ...customFilters }));
+    setActivePage('explore');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const filteredItems = useMemo(() => {
+    return publishedItems
+      .filter(item => {
+        if (filters.cityId !== 'all' && item.cityId !== filters.cityId) return false;
+        if (filters.category !== 'all') {
+          if (filters.category === 'free') {
+            if (!item.isFree) return false;
+          } else if (filters.category === 'family') {
+            if (!item.familyFriendly) return false;
+          } else if (filters.category === 'kids') {
+            if (!item.kidFriendly) return false;
+          } else if (item.category !== filters.category) {
+            return false;
+          }
+        }
+        if (filters.budget === 'free' && !item.isFree) return false;
+        if (filters.budget === 'under50' && (item.price >= 50 || item.price < 0)) return false;
+        if (filters.budget === '50to150' && (item.price < 50 || item.price > 150)) return false;
+        if (filters.budget === 'over150' && item.price <= 150) return false;
+        if (filters.familyOnly && !item.familyFriendly) return false;
+        if (filters.kidOnly && !item.kidFriendly) return false;
+        if (filters.setting !== 'all' && item.setting !== filters.setting) return false;
+        if (filters.keyword.trim()) {
+          const q = filters.keyword.trim().toLowerCase();
+          const cityName = getCityName(item.cityId).toLowerCase();
+          if (
+            !item.title.toLowerCase().includes(q) &&
+            !item.description.toLowerCase().includes(q) &&
+            !item.district.toLowerCase().includes(q) &&
+            !cityName.includes(q)
+          ) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (filters.sortBy === 'price_asc') return a.price - b.price;
+        if (filters.sortBy === 'rating_desc') return (b.rating || 0) - (a.rating || 0);
+        return (b.lastUpdated || '').localeCompare(a.lastUpdated || '');
+      });
+  }, [publishedItems, filters, cities]);
+
+  const smartResults = useMemo(() => {
+    return publishedItems.filter(item => {
+      if (smartPrefs.cityId !== 'all' && item.cityId !== smartPrefs.cityId) return false;
+      if (smartPrefs.budget === 'free' && !item.isFree) return false;
+      if (smartPrefs.budget === 'under50' && item.price >= 50) return false;
+      if (smartPrefs.budget === '50to150' && item.price > 150) return false;
+      if (smartPrefs.audience !== 'all' && !item.audience?.includes(smartPrefs.audience)) return false;
+      if (smartPrefs.timing !== 'all' && item.timing !== smartPrefs.timing) return false;
+      if (smartPrefs.category !== 'all' && item.category !== smartPrefs.category) return false;
+      return true;
+    });
+  }, [publishedItems, smartPrefs]);
+
+  // Shared Styling Helpers
+  const cardBg = darkMode
+    ? 'bg-[#162438] border-[#243652] text-white'
+    : 'bg-white border-gray-200/80 text-[#101B2B]';
+  const mutedText = darkMode ? 'text-slate-300' : 'text-slate-600';
+
+  const navItems = [
+    { id: 'home', label: 'الرئيسية' },
+    { id: 'explore', label: 'استكشاف' },
+    { id: 'smart', label: 'وين نروح اليوم؟', highlight: true },
+    { id: 'submit', label: 'أضف فعاليتك' },
+    { id: 'feedback', label: 'شاركنا رأيك' },
+    { id: 'admin', label: 'لوحة الإدارة' },
+  ];
+
+  return (
+    <div
+      dir="rtl"
+      style={{ fontFamily: "'IBM Plex Sans Arabic', sans-serif" }}
+      className={`min-h-screen flex flex-col transition-colors duration-300 ${
+        darkMode ? 'bg-[#0B121E] text-white' : 'bg-[#F4F5F7] text-[#101B2B]'
+      }`}
+    >
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] animate-bounce">
+          <div className={`px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-sm font-medium ${
+            toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-[#101B2B] text-white border border-[#FF783D]/50'
+          }`}>
+            <Sparkles className="w-4 h-4 text-[#FF783D]" />
+            <span>{toast.message}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Top Announcement Bar */}
+      <div className="bg-[#FF783D] text-white text-center py-2 px-4 text-xs sm:text-sm font-medium">
+        <span>نحن الآن في الافتتاح التجريبي 🚀 اكتشف الشرقية وكن من أوائل مستخدمينا</span>
+        <button
+          onClick={() => setActivePage('feedback')}
+          className="mr-3 underline underline-offset-4 hover:text-[#101B2B] transition-colors font-semibold"
+        >
+          شاركنا رأيك
+        </button>
+      </div>
+
+      {/* Main Header */}
+      <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors ${
+        darkMode ? 'bg-[#101B2B]/90 border-[#243652]' : 'bg-white/95 border-gray-200'
+      }`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+          {/* Brand Logo */}
+          <button
+            onClick={() => { setActivePage('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            className="flex items-center gap-2.5 text-right group shrink-0"
+          >
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF783D] to-[#E55D22] flex items-center justify-center shadow-lg shadow-[#FF783D]/25 group-hover:scale-105 transition-transform">
+              <Compass className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-lg sm:text-xl tracking-tight leading-none">وين نروح؟</span>
+                <span className="bg-[#FF783D]/15 text-[#FF783D] border border-[#FF783D]/30 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+                  BETA
+                </span>
+              </div>
+              <span className={`text-[10px] sm:text-xs font-semibold tracking-widest block mt-0.5 ${mutedText}`}>
+                WAYN NROOH
+              </span>
+            </div>
+          </button>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {navItems.map(item => (
+              <button
+                key={item.id}
+                onClick={() => { setActivePage(item.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${
+                  activePage === item.id
+                    ? 'bg-[#FF783D] text-white shadow-sm'
+                    : item.highlight
+                    ? 'text-[#FF783D] hover:bg-[#FF783D]/10 font-semibold'
+                    : darkMode
+                    ? 'text-slate-200 hover:bg-white/10'
+                    : 'text-[#101B2B] hover:bg-gray-100'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right Actions */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setDarkMode(!darkMode)}
+              title={darkMode ? 'الوضع النهاري' : 'الوضع الليلي'}
+              className={`p-2.5 rounded-xl border transition-colors ${
+                darkMode
+                  ? 'border-[#243652] bg-[#162438] text-amber-400 hover:bg-[#1E304A]'
+                  : 'border-gray-200 bg-gray-50 text-[#101B2B] hover:bg-gray-100'
+              }`}
+            >
+              {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className={`lg:hidden p-2.5 rounded-xl border ${
+                darkMode ? 'border-[#243652] bg-[#162438]' : 'border-gray-200 bg-gray-50'
+              }`}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className={`lg:hidden border-t px-4 py-3 space-y-1 ${
+            darkMode ? 'bg-[#101B2B] border-[#243652]' : 'bg-white border-gray-200'
+          }`}>
+            {navItems.map(item => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActivePage(item.id);
+                  setMobileMenuOpen(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`w-full text-right px-4 py-3 rounded-xl text-sm font-medium ${
+                  activePage === item.id
+                    ? 'bg-[#FF783D] text-white'
+                    : darkMode ? 'text-slate-200 hover:bg-white/5' : 'text-[#101B2B] hover:bg-gray-100'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* Beta Data Disclaimer Banner */}
+      <div className={`border-b ${darkMode ? 'bg-[#131F30] border-[#243652]' : 'bg-amber-50/80 border-amber-200/70'}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-center gap-2 text-xs text-center">
+          <Info className={`w-4 h-4 shrink-0 ${darkMode ? 'text-[#FF783D]' : 'text-amber-600'}`} />
+          <span className={darkMode ? 'text-slate-300' : 'text-amber-900'}>
+            المنصة مخصصة حالياً <strong>للمنطقة الشرقية فقط</strong>. العناصر المعروضة موسومة بـ <strong>«بيانات تجريبية»</strong> لمعاينة التصميم حتى يتم نشر الفعاليات الموثقة من لوحة الإدارة.
+          </span>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <main className="flex-1">
+        {/* ==================== 1. HOME PAGE ==================== */}
+        {activePage === 'home' && (
+          <div>
+            {/* Hero Section */}
+            <section className="relative overflow-hidden bg-gradient-to-br from-[#101B2B] via-[#152842] to-[#0B1420] text-white py-14 sm:py-24 px-4 sm:px-6">
+              {/* Decorative subtle glows */}
+              <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#FF783D]/15 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-32 -right-20 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+
+              <div className="max-w-5xl mx-auto relative z-10 text-center">
+                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-1.5 rounded-full text-xs sm:text-sm mb-6">
+                  <span className="w-2 h-2 rounded-full bg-[#FF783D] animate-pulse" />
+                  <span>كل طلعة حلوة تبدأ من هنا • المنطقة الشرقية</span>
+                </div>
+
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-5">
+                  الشرقية مليانة أماكن تستاهل تكتشفها
+                </h1>
+                <p className="text-base sm:text-xl text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+                  من البحر إلى الفعاليات والأسواق والتجارب.. اكتشف وين تروح اليوم في الدمام، الخبر، الظهران، الجبيل، الأحساء وباقي مدن الشرقية.
+                </p>
+
+                {/* Advanced Hero Search Box */}
+                <div className="bg-white/95 dark:bg-[#162438]/95 backdrop-blur-md text-[#101B2B] rounded-3xl p-4 sm:p-5 shadow-2xl border border-white/20 max-w-4xl mx-auto">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-right">
+                    <div className="bg-gray-50 rounded-2xl p-3 border border-gray-200/80">
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">اختر المدينة</label>
+                      <select
+                        value={filters.cityId}
+                        onChange={(e) => setFilters({ ...filters, cityId: e.target.value })}
+                        className="w-full bg-transparent text-sm font-semibold text-[#101B2B] focus:outline-none"
+                      >
+                        <option value="all">كل مدن الشرقية</option>
+                        {cities.map(c => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-2xl p-3 border border-gray-200/80">
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">نوع الطلعة</label>
+                      <select
+                        value={filters.category}
+                        onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+                        className="w-full bg-transparent text-sm font-semibold text-[#101B2B] focus:outline-none"
+                      >
+                        <option value="all">جميع التصنيفات</option>
+                        {CATEGORIES.map(cat => (
+                          <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-2xl p-3 border border-gray-200/80">
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">الميزانية</label>
+                      <select
+                        value={filters.budget}
+                        onChange={(e) => setFilters({ ...filters, budget: e.target.value })}
+                        className="w-full bg-transparent text-sm font-semibold text-[#101B2B] focus:outline-none"
+                      >
+                        <option value="all">أي ميزانية</option>
+                        <option value="free">مجاني</option>
+                        <option value="under50">أقل من 50 ريال</option>
+                        <option value="50to150">50 - 150 ريال</option>
+                        <option value="over150">أكثر من 150 ريال</option>
+                      </select>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-2xl p-3 border border-gray-200/80">
+                      <label className="text-[11px] font-semibold text-slate-500 block mb-1">التاريخ (اختياري)</label>
+                      <input
+                        type="date"
+                        value={filters.date}
+                        onChange={(e) => setFilters({ ...filters, date: e.target.value })}
+                        className="w-full bg-transparent text-sm font-semibold text-[#101B2B] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button
+                      onClick={() => navigateToExplore()}
+                      className="w-full sm:w-auto flex-1 max-w-xs bg-[#FF783D] hover:bg-[#e8672e] text-white font-bold py-3.5 px-8 rounded-2xl shadow-lg shadow-[#FF783D]/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
+                    >
+                      <Search className="w-5 h-5" />
+                      <span>اكتشف الآن</span>
+                    </button>
+                    <button
+                      onClick={handleSurpriseMe}
+                      className="w-full sm:w-auto bg-[#101B2B] hover:bg-[#1a2b44] text-white font-semibold py-3.5 px-7 rounded-2xl flex items-center justify-center gap-2 transition-all border border-white/10"
+                    >
+                      <Shuffle className="w-5 h-5 text-[#FF783D]" />
+                      <span>فاجئني بطلعة</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Section: Categories */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold">تصنيفات الأنشطة</h2>
+                  <p className={`text-sm mt-1 ${mutedText}`}>اختر نوع الطلعة اللي تناسب مزاجك اليوم</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                {CATEGORIES.map(cat => {
+                  const Icon = cat.icon;
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => navigateToExplore({ category: cat.id })}
+                      className={`p-4 rounded-2xl border flex flex-col items-center gap-2.5 text-center transition-all hover:-translate-y-1 hover:border-[#FF783D] hover:shadow-md ${cardBg}`}
+                    >
+                      <div className="w-11 h-11 rounded-xl bg-[#FF783D]/10 text-[#FF783D] flex items-center justify-center">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-xs sm:text-sm font-semibold leading-snug">{cat.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Section: What's on Today */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+              <SectionHeader
+                title="وش فيه اليوم؟"
+                subtitle="أبرز الأماكن والأنشطة المتاحة حالياً في الشرقية"
+                actionLabel="عرض الكل"
+                onAction={() => navigateToExplore({ category: 'all' })}
+                mutedText={mutedText}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {publishedItems.slice(0, 6).map(item => (
+                  <PlaceCard
+                    key={item.id}
+                    item={item}
+                    cityName={getCityName(item.cityId)}
+                    categoryName={getCategoryObj(item.category).name}
+                    isFav={favorites.includes(item.id)}
+                    onToggleFav={(e) => toggleFavorite(item.id, e)}
+                    onClick={() => setSelectedItem(item)}
+                    darkMode={darkMode}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {/* Section: Free & Under 50 SAR */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+              <SectionHeader
+                title="أماكن مجانية وأنشطة بأقل من 50 ريالًا"
+                subtitle="استمتع بالشرقية بدون تكاليف عالية"
+                actionLabel="استكشف المجاني"
+                onAction={() => navigateToExplore({ budget: 'free' })}
+                mutedText={mutedText}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {publishedItems.filter(i => i.price < 50).slice(0, 4).map(item => (
+                  <PlaceCard
+                    key={item.id}
+                    item={item}
+                    cityName={getCityName(item.cityId)}
+                    categoryName={getCategoryObj(item.category).name}
+                    isFav={favorites.includes(item.id)}
+                    onToggleFav={(e) => toggleFavorite(item.id, e)}
+                    onClick={() => setSelectedItem(item)}
+                    darkMode={darkMode}
+                    compact
+                  />
+                ))}
+              </div>
+            </section>
+
+            {/* Section: Discover Eastern Province Cities */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+              <div className="mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold">اكتشف مدن الشرقية</h2>
+                <p className={`text-sm mt-1 ${mutedText}`}>صفحات مخصصة لكل مدينة في المنطقة الشرقية</p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {cities.map(city => {
+                  const count = publishedItems.filter(i => i.cityId === city.id).length;
+                  return (
+                    <button
+                      key={city.id}
+                      onClick={() => navigateToCity(city.id)}
+                      className={`group relative overflow-hidden rounded-2xl p-5 text-right text-white bg-gradient-to-br ${city.gradient} shadow-md hover:shadow-xl transition-all hover:-translate-y-1`}
+                    >
+                      <div className="relative z-10 flex flex-col h-full justify-between min-h-[110px]">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-lg sm:text-xl">{city.name}</span>
+                          <ChevronLeft className="w-5 h-5 opacity-70 group-hover:-translate-x-1 transition-transform" />
+                        </div>
+                        <div className="mt-4 flex items-center justify-between">
+                          <span className="text-xs bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-full">
+                            {count} {count === 1 ? 'مكان/فعالية' : 'أماكن/فعاليات'}
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Waitlist CTA Banner */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+              <div className="rounded-3xl bg-gradient-to-l from-[#101B2B] to-[#1E3350] text-white p-8 sm:p-10 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
+                <div className="text-right max-w-xl">
+                  <span className="text-[#FF783D] text-xs font-bold tracking-wider uppercase">الإطلاق التجريبي</span>
+                  <h3 className="text-2xl sm:text-3xl font-bold mt-2 mb-3">اشترك في قائمة المهتمين بإطلاق المنصة</h3>
+                  <p className="text-slate-300 text-sm leading-relaxed">
+                    كن أول من يعرف عند إضافة الفعاليات الحقيقية والمزايا الجديدة في منطقتك. لا نرسل رسائل مزعجة.
+                  </p>
+                </div>
+                <div className="w-full lg:w-auto lg:min-w-[380px]">
+                  {waitlistDone ? (
+                    <div className="bg-emerald-500/20 border border-emerald-400/30 rounded-2xl p-5 flex items-center gap-3">
+                      <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+                      <span className="text-sm font-medium">شكراً لاشتراكك! تم تسجيل بريدك ضمن قائمة المهتمين.</span>
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!waitlistEmail || !waitlistConsent) return;
+                        setWaitlistDone(true);
+                        showToast('تم تسجيلك في قائمة المهتمين بنجاح 🎉');
+                      }}
+                      className="space-y-3"
+                    >
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="email"
+                          required
+                          placeholder="بريدك الإلكتروني"
+                          value={waitlistEmail}
+                          onChange={(e) => setWaitlistEmail(e.target.value)}
+                          className="flex-1 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#FF783D]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={!waitlistConsent}
+                          className="bg-[#FF783D] hover:bg-[#e8672e] disabled:opacity-50 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
+                        >
+                          اشترك
+                        </button>
+                      </div>
+                      <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={waitlistConsent}
+                          onChange={(e) => setWaitlistConsent(e.target.checked)}
+                          className="mt-0.5 accent-[#FF783D]"
+                        />
+                        <span>أوافق على استقبال تحديثات الإطلاق التجريبي من «وين نروح؟».</span>
+                      </label>
+                    </form>
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ==================== 2. EXPLORE & FILTERS ==================== */}
+        {activePage === 'explore' && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+            <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold">استكشف فعاليات وأماكن الشرقية</h1>
+                <p className={`text-sm mt-1 ${mutedText}`}>
+                  عرض {filteredItems.length} نتيجة مطابقة لخيارات البحث
+                </p>
+              </div>
+              <button
+                onClick={() => setFilters({
+                  keyword: '', cityId: 'all', category: 'all', budget: 'all',
+                  date: '', familyOnly: false, kidOnly: false, setting: 'all', sortBy: 'newest'
+                })}
+                className="text-xs font-semibold text-[#FF783D] hover:underline flex items-center gap-1"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                إعادة ضبط الفلاتر
+              </button>
+            </div>
+
+            {/* Filter Bar */}
+            <div className={`p-5 rounded-3xl border mb-8 ${cardBg}`}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="ابحث باسم المكان أو الحي..."
+                    value={filters.keyword}
+                    onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                    className={`w-full pr-10 pl-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+                      darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                    }`}
+                  />
+                </div>
+
+                <select
+                  value={filters.cityId}
+                  onChange={(e) => setFilters({ ...filters, cityId: e.target.value })}
+                  className={`px-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+                    darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                  }`}
+                >
+                  <option value="all">كل مدن الشرقية</option>
+                  {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+
+                <select
+                  value={filters.category}
+                  onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+                  className={`px-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+                    darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                  }`}
+                >
+                  <option value="all">كل التصنيفات</option>
+                  {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+
+                <select
+                  value={filters.budget}
+                  onChange={(e) => setFilters({ ...filters, budget: e.target.value })}
+                  className={`px-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+                    darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                  }`}
+                >
+                  <option value="all">كل الأسعار</option>
+                  <option value="free">مجاني فقط</option>
+                  <option value="under50">أقل من 50 ريال</option>
+                  <option value="50to150">50 - 150 ريال</option>
+                  <option value="over150">أكثر من 150 ريال</option>
+                </select>
+
+                <select
+                  value={filters.sortBy}
+                  onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
+                  className={`px-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+                    darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                  }`}
+                >
+                  <option value="newest">الترتيب: الأحدث</option>
+                  <option value="price_asc">الأقل سعرًا</option>
+                  <option value="rating_desc">الأعلى تقييمًا</option>
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-gray-200/20">
+                <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={filters.familyOnly}
+                    onChange={(e) => setFilters({ ...filters, familyOnly: e.target.checked })}
+                    className="accent-[#FF783D]"
+                  />
+                  <span>مناسب للعائلات</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={filters.kidOnly}
+                    onChange={(e) => setFilters({ ...filters, kidOnly: e.target.checked })}
+                    className="accent-[#FF783D]"
+                  />
+                  <span>مناسب للأطفال</span>
+                </label>
+                <div className="flex items-center gap-1 mr-auto text-xs">
+                  {['all', 'outdoor', 'indoor'].map(s => (
+                    <button
+                      key={s}
+                      onClick={() => setFilters({ ...filters, setting: s })}
+                      className={`px-3 py-1 rounded-lg transition-colors ${
+                        filters.setting === s
+                          ? 'bg-[#FF783D] text-white'
+                          : darkMode ? 'bg-white/5 text-slate-300' : 'bg-gray-100 text-slate-600'
+                      }`}
+                    >
+                      {s === 'all' ? 'الكل' : s === 'outdoor' ? 'خارجي' : 'داخلي'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {filteredItems.length === 0 ? (
+              <div className={`p-14 rounded-3xl border text-center ${cardBg}`}>
+                <Compass className="w-12 h-12 text-[#FF783D] mx-auto mb-4 opacity-80" />
+                <h3 className="text-lg font-bold mb-2">لا توجد نتائج مطابقة حالياً</h3>
+                <p className={`text-sm mb-5 ${mutedText}`}>جرّب تغيير الفلاتر أو البحث عن مدينة أخرى في المنطقة الشرقية.</p>
+                <button
+                  onClick={handleSurpriseMe}
+                  className="bg-[#FF783D] text-white px-6 py-2.5 rounded-xl text-sm font-semibold"
+                >
+                  فاجئني بطلعة أخرى
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredItems.map(item => (
+                  <PlaceCard
+                    key={item.id}
+                    item={item}
+                    cityName={getCityName(item.cityId)}
+                    categoryName={getCategoryObj(item.category).name}
+                    isFav={favorites.includes(item.id)}
+                    onToggleFav={(e) => toggleFavorite(item.id, e)}
+                    onClick={() => setSelectedItem(item)}
+                    darkMode={darkMode}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ==================== 3. CITY DETAIL PAGE ==================== */}
+        {activePage === 'city' && (() => {
+          const city = cities.find(c => c.id === selectedCityId) || cities[0];
+          const cityItems = publishedItems.filter(i => i.cityId === city.id);
+          return (
+            <div>
+              <div className={`bg-gradient-to-br ${city.gradient} text-white py-14 px-4 sm:px-6`}>
+                <div className="max-w-7xl mx-auto">
+                  <button
+                    onClick={() => setActivePage('home')}
+                    className="inline-flex items-center gap-1 text-xs bg-white/15 px-3 py-1.5 rounded-full mb-5 hover:bg-white/25 transition-colors"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                    العودة للرئيسية
+                  </button>
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div>
+                      <h1 className="text-3xl sm:text-5xl font-bold mb-3">{city.name}</h1>
+                      <p className="text-slate-200 max-w-2xl text-sm sm:text-base leading-relaxed">{city.description}</p>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-6 py-4 text-center shrink-0">
+                      <div className="text-2xl font-bold text-[#FF783D]">{cityItems.length}</div>
+                      <div className="text-xs text-slate-200">أماكن وفعاليات مضافة</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+                <h2 className="text-xl font-bold mb-6">استكشف الأماكن والفعاليات في {city.name}</h2>
+                {cityItems.length === 0 ? (
+                  <div className={`p-12 rounded-3xl border text-center ${cardBg}`}>
+                    <MapPin className="w-10 h-10 text-[#FF783D] mx-auto mb-3 opacity-80" />
+                    <h3 className="font-bold text-lg mb-2">قريباً نضيف المزيد من أماكن {city.name}</h3>
+                    <p className={`text-sm mb-5 ${mutedText}`}>تعرف فعالية أو مكاناً مميزاً في {city.name}؟ أضفه الآن ليظهر للجميع بعد المراجعة.</p>
+                    <button
+                      onClick={() => setActivePage('submit')}
+                      className="bg-[#FF783D] text-white px-6 py-2.5 rounded-xl text-sm font-semibold"
+                    >
+                      أضف فعالية في {city.name}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {cityItems.map(item => (
+                      <PlaceCard
+                        key={item.id}
+                        item={item}
+                        cityName={city.name}
+                        categoryName={getCategoryObj(item.category).name}
+                        isFav={favorites.includes(item.id)}
+                        onToggleFav={(e) => toggleFavorite(item.id, e)}
+                        onClick={() => setSelectedItem(item)}
+                        darkMode={darkMode}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* ==================== 4. SMART FINDER ==================== */}
+        {activePage === 'smart' && (
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center gap-2 bg-[#FF783D]/10 text-[#FF783D] px-4 py-1.5 rounded-full text-xs font-bold mb-3">
+                <Sparkles className="w-4 h-4" />
+                المساعد الذكي «وين نروح اليوم؟»
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-bold mb-3">خلنا نختار لك أفضل طلعة</h1>
+              <p className={`text-sm ${mutedText}`}>الاقتراحات مبنية فقط على قاعدة البيانات الحالية للمنطقة الشرقية (بدون أماكن مخترعة).</p>
+            </div>
+
+            <div className={`p-6 sm:p-8 rounded-3xl border shadow-sm ${cardBg}`}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div>
+                  <label className="text-xs font-bold block mb-2">في أي مدينة أنت؟</label>
+                  <select
+                    value={smartPrefs.cityId}
+                    onChange={(e) => setSmartPrefs({ ...smartPrefs, cityId: e.target.value })}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm ${
+                      darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <option value="all">أي مدينة بالشرقية</option>
+                    {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold block mb-2">كم ميزانيتك؟</label>
+                  <select
+                    value={smartPrefs.budget}
+                    onChange={(e) => setSmartPrefs({ ...smartPrefs, budget: e.target.value })}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm ${
+                      darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <option value="all">مفتوحة</option>
+                    <option value="free">مجاني</option>
+                    <option value="under50">أقل من 50 ريال</option>
+                    <option value="50to150">حتى 150 ريال</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold block mb-2">مع من ستخرج؟</label>
+                  <select
+                    value={smartPrefs.audience}
+                    onChange={(e) => setSmartPrefs({ ...smartPrefs, audience: e.target.value })}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm ${
+                      darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <option value="all">الكل</option>
+                    <option value="عائلة">عائلة</option>
+                    <option value="شباب/أصدقاء">شباب / أصدقاء</option>
+                    <option value="مع أطفال">مع أطفال</option>
+                    <option value="لحالي">لحالي</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold block mb-2">نوع النشاط المفضل؟</label>
+                  <select
+                    value={smartPrefs.category}
+                    onChange={(e) => setSmartPrefs({ ...smartPrefs, category: e.target.value })}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm ${
+                      darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <option value="all">أي نشاط</option>
+                    {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 justify-center pb-6 border-b border-gray-200/20">
+                <button
+                  onClick={() => setSmartStep(2)}
+                  className="bg-[#FF783D] hover:bg-[#e8672e] text-white font-bold px-8 py-3 rounded-xl text-sm"
+                >
+                  اعرض الاقتراحات ({smartResults.length})
+                </button>
+                <button
+                  onClick={handleSurpriseMe}
+                  className="bg-[#101B2B] hover:bg-[#1c2e48] text-white font-semibold px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2"
+                >
+                  <Shuffle className="w-4 h-4 text-[#FF783D]" />
+                  ما عندي فكرة، اختر لي أنت
+                </button>
+              </div>
+
+              <div className="mt-6">
+                <h3 className="font-bold mb-4">الاقتراحات المطابقة من قاعدة البيانات:</h3>
+                {smartResults.length === 0 ? (
+                  <p className={`text-sm text-center py-8 ${mutedText}`}>
+                    لا توجد نتائج مطابقة تماماً لاختياراتك الحالية. جرّب توسيع الميزانية أو المدينة.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {smartResults.map(item => (
+                      <PlaceCard
+                        key={item.id}
+                        item={item}
+                        cityName={getCityName(item.cityId)}
+                        categoryName={getCategoryObj(item.category).name}
+                        isFav={favorites.includes(item.id)}
+                        onToggleFav={(e) => toggleFavorite(item.id, e)}
+                        onClick={() => setSelectedItem(item)}
+                        darkMode={darkMode}
+                        compact
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 5. ORGANIZER SUBMISSION ==================== */}
+        {activePage === 'submit' && (
+          <OrganizerSubmitPage
+            cities={cities}
+            darkMode={darkMode}
+            cardBg={cardBg}
+            mutedText={mutedText}
+            onSubmit={(req) => {
+              setOrganizerRequests(prev => [{ ...req, id: `req-${Date.now()}`, status: 'pending', createdAt: new Date().toISOString().split('T')[0] }, ...prev]);
+              showToast('تم إرسال طلبك بنجاح إلى لوحة الإدارة للمراجعة! ✅');
+            }}
+          />
+        )}
+
+        {/* ==================== 6. BETA FEEDBACK PAGE ==================== */}
+        {activePage === 'feedback' && (
+          <FeedbackPage
+            darkMode={darkMode}
+            cardBg={cardBg}
+            mutedText={mutedText}
+            onSubmit={(fb) => {
+              setFeedbackList(prev => [{ ...fb, id: `fb-${Date.now()}`, createdAt: new Date().toISOString().split('T')[0] }, ...prev]);
+              showToast('شكراً لمساهمتك في تطوير وين نروح؟! 🚀');
+            }}
+          />
+        )}
+
+        {/* ==================== 7. ADMIN DASHBOARD ==================== */}
+        {activePage === 'admin' && (
+          <AdminDashboard
+            items={items}
+            setItems={setItems}
+            cities={cities}
+            setCities={setCities}
+            organizerRequests={organizerRequests}
+            setOrganizerRequests={setOrganizerRequests}
+            feedbackList={feedbackList}
+            darkMode={darkMode}
+            cardBg={cardBg}
+            mutedText={mutedText}
+            showToast={showToast}
+          />
+        )}
+      </main>
+
+      {/* ==================== FOOTER ==================== */}
+      <footer className={`border-t mt-auto ${darkMode ? 'bg-[#080E18] border-[#1E2E45]' : 'bg-[#101B2B] text-white border-transparent'}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/10">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <span className="font-bold text-xl text-white">وين نروح؟</span>
+                <span className="bg-[#FF783D] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">BETA</span>
+              </div>
+              <p className="text-slate-300 text-sm mb-2">كل طلعة حلوة تبدأ من هنا • اكتشف الشرقية بطريقة مختلفة.</p>
+              <p className="text-slate-400 text-xs">النطاق الرسمي المقترح: waynnrooh.com (قيد التهيئة)</p>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-sm text-white mb-3">روابط سريعة</h4>
+              <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
+                <button onClick={() => setActivePage('home')} className="text-right hover:text-[#FF783D]">الرئيسية</button>
+                <button onClick={() => setActivePage('explore')} className="text-right hover:text-[#FF783D]">استكشاف الشرقية</button>
+                <button onClick={() => setActivePage('smart')} className="text-right hover:text-[#FF783D]">وين نروح اليوم؟</button>
+                <button onClick={() => setActivePage('submit')} className="text-right hover:text-[#FF783D]">أضف فعاليتك</button>
+                <button onClick={() => setActivePage('feedback')} className="text-right hover:text-[#FF783D]">شاركنا رأيك</button>
+                <button onClick={() => setActivePage('admin')} className="text-right hover:text-[#FF783D]">لوحة الإدارة</button>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-sm text-white mb-3">الصفحات القانونية</h4>
+              <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+                {Object.entries(LEGAL_PAGES).map(([key, page]) => (
+                  <button
+                    key={key}
+                    onClick={() => setLegalModal(page)}
+                    className="bg-white/5 hover:bg-[#FF783D] px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    {page.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <span>© 2026 وين نروح؟ | WAYN NROOH — المنطقة الشرقية، المملكة العربية السعودية.</span>
+            <span>نسخة افتتاح تجريبي (BETA) • جاهزة للربط مع Cloudflare D1 & Workers</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* ==================== DETAIL MODAL ==================== */}
+      {selectedItem && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedItem(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border shadow-2xl ${cardBg}`}
+          >
+            {/* Header Banner */}
+            <div className={`relative p-6 sm:p-8 bg-gradient-to-br ${selectedItem.gradient || 'from-[#101B2B] to-[#1E3350]'} text-white`}>
+              <button
+                onClick={() => setSelectedItem(null)}
+                className="absolute left-4 top-4 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="bg-[#FF783D] text-white text-xs font-bold px-3 py-1 rounded-full">
+                  {getCategoryObj(selectedItem.category).name}
+                </span>
+                {selectedItem.isDemo && (
+                  <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
+                    بيانات تجريبية
+                  </span>
+                )}
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-2">{selectedItem.title}</h2>
+              <div className="flex items-center gap-2 text-sm text-slate-200">
+                <MapPin className="w-4 h-4 text-[#FF783D]" />
+                <span>{getCityName(selectedItem.cityId)} — {selectedItem.district}</span>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 sm:p-8 space-y-6">
+              <p className={`text-sm sm:text-base leading-relaxed ${mutedText}`}>{selectedItem.description}</p>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div className={`p-3 rounded-2xl border ${darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'}`}>
+                  <div className="text-[11px] text-slate-400">السعر</div>
+                  <div className="font-bold text-sm mt-1 text-[#FF783D]">
+                    {selectedItem.isFree ? 'مجاني' : `${selectedItem.price} ريال`}
+                  </div>
+                </div>
+                <div className={`p-3 rounded-2xl border ${darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'}`}>
+                  <div className="text-[11px] text-slate-400">التوقيت</div>
+                  <div className="font-bold text-sm mt-1">{selectedItem.date || 'مفتوح'}</div>
+                </div>
+                <div className={`p-3 rounded-2xl border ${darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'}`}>
+                  <div className="text-[11px] text-slate-400">الأوقات</div>
+                  <div className="font-bold text-xs mt-1">{selectedItem.hours || 'غير محدد'}</div>
+                </div>
+                <div className={`p-3 rounded-2xl border ${darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'}`}>
+                  <div className="text-[11px] text-slate-400">آخر تحديث</div>
+                  <div className="font-bold text-xs mt-1">{selectedItem.lastUpdated}</div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {selectedItem.familyFriendly && (
+                  <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-3 py-1 rounded-full font-medium">مناسب للعائلات</span>
+                )}
+                {selectedItem.kidFriendly && (
+                  <span className="text-xs bg-blue-500/10 text-blue-600 dark:text-blue-400 px-3 py-1 rounded-full font-medium">مناسب للأطفال</span>
+                )}
+                <span className="text-xs bg-slate-500/10 text-slate-500 dark:text-slate-300 px-3 py-1 rounded-full font-medium">
+                  {selectedItem.setting === 'indoor' ? 'داخلي' : 'خارجي'}
+                </span>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-200/20">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedItem.title + ' ' + getCityName(selectedItem.cityId) + ' السعودية')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[160px] bg-[#101B2B] hover:bg-[#1b2e47] text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2"
+                >
+                  <MapPin className="w-4 h-4 text-[#FF783D]" />
+                  افتح في خرائط Google
+                </a>
+
+                <button
+                  onClick={(e) => toggleFavorite(selectedItem.id, e)}
+                  className={`py-3 px-4 rounded-xl text-sm font-semibold border flex items-center gap-2 ${
+                    favorites.includes(selectedItem.id)
+                      ? 'bg-rose-500 text-white border-rose-500'
+                      : darkMode ? 'border-[#243652] hover:bg-white/5' : 'border-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  <Heart className={`w-4 h-4 ${favorites.includes(selectedItem.id) ? 'fill-current' : ''}`} />
+                  {favorites.includes(selectedItem.id) ? 'في المفضلة' : 'إضافة للمفضلة'}
+                </button>
+
+                <button
+                  onClick={() => {
+                    navigator.clipboard?.writeText(`${selectedItem.title} - ${getCityName(selectedItem.cityId)} | وين نروح؟`);
+                    showToast('تم نسخ تفاصيل المكان للمشاركة');
+                  }}
+                  className={`py-3 px-4 rounded-xl text-sm font-semibold border flex items-center gap-2 ${
+                    darkMode ? 'border-[#243652] hover:bg-white/5' : 'border-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  <Share2 className="w-4 h-4" />
+                  مشاركة
+                </button>
+
+                {selectedItem.bookingUrl && (
+                  <a
+                    href={selectedItem.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full bg-[#FF783D] hover:bg-[#e8672e] text-white font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    احجز عبر الرابط الرسمي
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== LEGAL MODAL ==================== */}
+      {legalModal && (
+        <div
+          className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLegalModal(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-lg rounded-3xl border p-6 sm:p-8 shadow-2xl ${cardBg}`}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold">{legalModal.title}</h3>
+              <button onClick={() => setLegalModal(null)} className="p-1.5 rounded-lg hover:bg-gray-500/10">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className={`text-sm leading-relaxed mb-6 ${mutedText}`}>{legalModal.content}</p>
+            <div className="text-[11px] bg-amber-500/10 text-amber-600 dark:text-amber-400 p-3 rounded-xl">
+              ملاحظة: هذا نص قانوني أولي للنسخة التجريبية، يُنصح بمراجعته من مستشار قانوني قبل الإطلاق التجاري الكامل.
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ==========================================
+// 3. REUSABLE COMPONENTS
+// ==========================================
+function SectionHeader({ title, subtitle, actionLabel, onAction, mutedText }) {
+  return (
+    <div className="flex items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 className="text-xl sm:text-2xl font-bold">{title}</h2>
+        {subtitle && <p className={`text-sm mt-1 ${mutedText}`}>{subtitle}</p>}
+      </div>
+      {actionLabel && (
+        <button
+          onClick={onAction}
+          className="text-sm font-semibold text-[#FF783D] hover:underline flex items-center gap-1 shrink-0"
+        >
+          {actionLabel}
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function PlaceCard({ item, cityName, categoryName, isFav, onToggleFav, onClick, darkMode, compact }) {
+  return (
+    <div
+      onClick={onClick}
+      className={`group cursor-pointer rounded-3xl border overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+        darkMode ? 'bg-[#162438] border-[#243652]' : 'bg-white border-gray-200/80'
+      }`}
+    >
+      {/* Card Top Visual */}
+      <div className={`relative ${compact ? 'h-28' : 'h-40'} bg-gradient-to-br ${item.gradient || 'from-[#101B2B] to-[#243B55]'} p-4 flex flex-col justify-between`}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            <span className="bg-white/20 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+              {categoryName}
+            </span>
+            {item.isDemo && (
+              <span className="bg-black/40 backdrop-blur-md text-amber-300 text-[10px] font-medium px-2 py-0.5 rounded-full">
+                تجريبي
+              </span>
+            )}
+          </div>
+          <button
+            onClick={onToggleFav}
+            className="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-md flex items-center justify-center text-white transition-transform hover:scale-110"
+          >
+            <Heart className={`w-4 h-4 ${isFav ? 'fill-[#FF783D] text-[#FF783D]' : ''}`} />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between text-white">
+          <span className="text-xs font-medium flex items-center gap-1 bg-black/25 px-2.5 py-1 rounded-full">
+            <MapPin className="w-3 h-3 text-[#FF783D]" />
+            {cityName}
+          </span>
+          <span className="text-xs font-bold bg-[#FF783D] px-2.5 py-1 rounded-full">
+            {item.isFree ? 'مجاني' : `${item.price} ر.س`}
+          </span>
+        </div>
+      </div>
+
+      {/* Card Content */}
+      <div className="p-4 sm:p-5">
+        <h3 className="font-bold text-base sm:text-lg leading-snug mb-1.5 group-hover:text-[#FF783D] transition-colors line-clamp-1">
+          {item.title}
+        </h3>
+        {!compact && (
+          <p className={`text-xs sm:text-sm line-clamp-2 mb-4 ${darkMode ? 'text-slate-300' : 'text-slate-600'}`}>
+            {item.description}
+          </p>
+        )}
+        <div className="flex items-center justify-between pt-3 border-t border-gray-200/20 text-xs">
+          <span className={darkMode ? 'text-slate-400' : 'text-slate-500'}>{item.district}</span>
+          <span className="flex items-center gap-1 font-semibold">
+            <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+            {item.rating || 'جديد'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
+// 4. ORGANIZER SUBMIT PAGE
+// ==========================================
+function OrganizerSubmitPage({ cities, darkMode, cardBg, mutedText, onSubmit }) {
+  const [form, setForm] = useState({
+    organizerName: '', organization: '', email: '', phone: '',
+    title: '', cityId: cities[0]?.id || 'khobar', date: '', description: '', bookingUrl: ''
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(form);
+    setForm({ organizerName: '', organization: '', email: '', phone: '', title: '', cityId: 'khobar', date: '', description: '', bookingUrl: '' });
+  };
+
+  const inputCls = `w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+    darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+  }`;
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="text-center mb-8">
+        <span className="bg-[#FF783D]/10 text-[#FF783D] text-xs font-bold px-3 py-1 rounded-full">لمنظمي الفعاليات</span>
+        <h1 className="text-2xl sm:text-4xl font-bold mt-3 mb-2">أضف فعاليتك في الشرقية</h1>
+        <p className={`text-sm ${mutedText}`}>تُرسل الطلبات مباشرة إلى لوحة الإدارة للمراجعة والموافقة قبل النشر.</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className={`p-6 sm:p-8 rounded-3xl border space-y-4 ${cardBg}`}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input required placeholder="الاسم الكامل *" value={form.organizerName} onChange={e => setForm({ ...form, organizerName: e.target.value })} className={inputCls} />
+          <input required placeholder="اسم الجهة / المنظم *" value={form.organization} onChange={e => setForm({ ...form, organization: e.target.value })} className={inputCls} />
+          <input required type="email" placeholder="البريد الإلكتروني *" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={inputCls} />
+          <input required placeholder="رقم التواصل *" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className={inputCls} />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <input required placeholder="اسم الفعالية *" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className={`${inputCls} sm:col-span-2`} />
+          <select value={form.cityId} onChange={e => setForm({ ...form, cityId: e.target.value })} className={inputCls}>
+            {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input required type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className={inputCls} />
+          <input placeholder="رابط الحجز الرسمي (اختياري)" value={form.bookingUrl} onChange={e => setForm({ ...form, bookingUrl: e.target.value })} className={inputCls} />
+        </div>
+        <textarea required rows={4} placeholder="وصف مختصر وواضح للفعالية... *" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className={inputCls} />
+
+        <button type="submit" className="w-full bg-[#FF783D] hover:bg-[#e8672e] text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+          <Send className="w-4 h-4" />
+          إرسال الطلب للمراجعة
+        </button>
+      </form>
+    </div>
+  );
+}
+
+// ==========================================
+// 5. FEEDBACK PAGE
+// ==========================================
+function FeedbackPage({ darkMode, cardBg, mutedText, onSubmit }) {
+  const [type, setType] = useState('اقتراح جديد');
+  const [rating, setRating] = useState(5);
+  const [message, setMessage] = useState('');
+  const [email, setEmail] = useState('');
+
+  const inputCls = `w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+    darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+  }`;
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="text-center mb-8">
+        <span className="bg-[#FF783D]/10 text-[#FF783D] text-xs font-bold px-3 py-1 rounded-full">الافتتاح التجريبي</span>
+        <h1 className="text-2xl sm:text-4xl font-bold mt-3 mb-2">شاركنا رأيك وساعدنا نطور وين نروح؟</h1>
+        <p className={`text-sm ${mutedText}`}>ملاحظاتك تصل مباشرة إلى لوحة الإدارة وتساعدنا في تحسين التجربة.</p>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit({ type, rating, message, email });
+          setMessage('');
+          setEmail('');
+        }}
+        className={`p-6 sm:p-8 rounded-3xl border space-y-5 ${cardBg}`}
+      >
+        <div className="flex flex-wrap gap-2">
+          {['اقتراح جديد', 'الإبلاغ عن خطأ', 'اقتراح مدينة أو نشاط', 'تقييم التجربة'].map(t => (
+            <button
+              type="button"
+              key={t}
+              onClick={() => setType(t)}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                type === t
+                  ? 'bg-[#FF783D] text-white'
+                  : darkMode ? 'bg-white/5 text-slate-300' : 'bg-gray-100 text-slate-600'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <div>
+          <label className="text-xs font-bold block mb-2">تقييمك لتجربة الاستخدام الحالية:</label>
+          <div className="flex items-center gap-2">
+            {[1, 2, 3, 4, 5].map(star => (
+              <button
+                type="button"
+                key={star}
+                onClick={() => setRating(star)}
+                className="p-1 hover:scale-110 transition-transform"
+              >
+                <Star className={`w-7 h-7 ${star <= rating ? 'text-amber-400 fill-amber-400' : 'text-gray-400'}`} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <textarea
+          required
+          rows={4}
+          placeholder="اكتب ملاحظتك، اقتراحك، أو تفاصيل الخطأ..."
+          value={message}
+          onChange={e => setMessage(e.target.value)}
+          className={inputCls}
+        />
+        <input
+          type="email"
+          placeholder="بريدك الإلكتروني للتواصل (اختياري)"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          className={inputCls}
+        />
+
+        <button type="submit" className="w-full bg-[#101B2B] hover:bg-[#1a2c44] text-white font-bold py-3.5 rounded-xl text-sm">
+          إرسال الملاحظة
+        </button>
+      </form>
+    </div>
+  );
+}
+
+// ==========================================
+// 6. ADMIN DASHBOARD
+// ==========================================
+function AdminDashboard({ items, setItems, cities, setCities, organizerRequests, setOrganizerRequests, feedbackList, darkMode, cardBg, mutedText, showToast }) {
+  const [tab, setTab] = useState('events'); // events | requests | cities | feedback
+  const [newCityName, setNewCityName] = useState('');
+  const [newItem, setNewItem] = useState({
+    title: '', cityId: cities[0]?.id || 'khobar', district: '', category: 'events', price: 0, description: '', bookingUrl: ''
+  });
+
+  const pendingRequests = organizerRequests.filter(r => r.status === 'pending');
+
+  const inputCls = `w-full px-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#FF783D] ${
+    darkMode ? 'bg-[#0B121E] border-[#243652]' : 'bg-gray-50 border-gray-200'
+  }`;
+
+  const addLiveItem = (e) => {
+    e.preventDefault();
+    const item = {
+      id: `item-${Date.now()}`,
+      title: newItem.title,
+      cityId: newItem.cityId,
+      district: newItem.district || 'المنطقة الشرقية',
+      category: newItem.category,
+      description: newItem.description,
+      price: Number(newItem.price) || 0,
+      isFree: Number(newItem.price) === 0,
+      familyFriendly: true,
+      kidFriendly: true,
+      setting: 'outdoor',
+      audience: ['عائلة', 'شباب/أصدقاء'],
+      timing: 'اليوم',
+      date: 'محدث اليوم',
+      hours: 'حسب الجهة المنظمة',
+      rating: 5.0,
+      views: 0,
+      status: 'published',
+      isDemo: false,
+      lastUpdated: new Date().toISOString().split('T')[0],
+      bookingUrl: newItem.bookingUrl,
+      gradient: 'from-[#101B2B] via-[#1B3350] to-[#2A4C73]'
+    };
+    setItems(prev => [item, ...prev]);
+    setNewItem({ title: '', cityId: cities[0]?.id || 'khobar', district: '', category: 'events', price: 0, description: '', bookingUrl: '' });
+    showToast('تم نشر الفعالية/المكان مباشرة في المنصة! ✅');
+  };
+
+  const approveRequest = (req) => {
+    const item = {
+      id: `item-${Date.now()}`,
+      title: req.title,
+      cityId: req.cityId,
+      district: req.organization,
+      category: 'events',
+      description: req.description,
+      price: 0,
+      isFree: true,
+      familyFriendly: true,
+      kidFriendly: true,
+      setting: 'outdoor',
+      audience: ['عائلة', 'شباب/أصدقاء'],
+      timing: 'نهاية الأسبوع',
+      date: req.date,
+      hours: 'حسب المنظم',
+      rating: 5.0,
+      views: 0,
+      status: 'published',
+      isDemo: false,
+      lastUpdated: new Date().toISOString().split('T')[0],
+      bookingUrl: req.bookingUrl,
+      gradient: 'from-[#101B2B] via-[#2A3F5F] to-[#FF783D]/80'
+    };
+    setItems(prev => [item, ...prev]);
+    setOrganizerRequests(prev => prev.map(r => r.id === req.id ? { ...r, status: 'approved' } : r));
+    showToast('تمت الموافقة ونشر الفعالية على الموقع!');
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
+            <LayoutDashboard className="w-7 h-7 text-[#FF783D]" />
+            لوحة تحكم الإدارة
+          </h1>
+          <p className={`text-sm mt-1 ${mutedText}`}>إدارة الفعاليات، المدن، طلبات المنظمين، وملاحظات النسخة التجريبية.</p>
+        </div>
+        <span className="text-xs bg-amber-500/15 text-amber-600 dark:text-amber-400 px-3 py-1.5 rounded-full font-semibold">
+          بيئة معاينة محلية (تُربط لاحقاً بـ Cloudflare D1 + صلاحيات المدير)
+        </span>
+      </div>
+
+      {/* Real Computed Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <StatCard label="الفعاليات والأماكن" value={items.length} />
+        <StatCard label="طلبات منظمين معلقة" value={pendingRequests.length} accent />
+        <StatCard label="الملاحظات والاقتراحات" value={feedbackList.length} />
+        <StatCard label="مدن الشرقية المفعّلة" value={cities.length} />
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2 mb-6">
+        {[
+          { id: 'events', label: `الفعاليات والأماكن (${items.length})` },
+          { id: 'requests', label: `طلبات المنظمين (${pendingRequests.length})` },
+          { id: 'cities', label: `إدارة المدن (${cities.length})` },
+          { id: 'feedback', label: `الملاحظات (${feedbackList.length})` },
+        ].map(t => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+              tab === t.id ? 'bg-[#FF783D] text-white' : cardBg
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Events Tab */}
+      {tab === 'events' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form onSubmit={addLiveItem} className={`p-6 rounded-3xl border space-y-3 h-fit ${cardBg}`}>
+            <h3 className="font-bold text-lg flex items-center gap-2 mb-2">
+              <Plus className="w-5 h-5 text-[#FF783D]" />
+              إضافة فعالية/مكان جديد
+            </h3>
+            <input required placeholder="اسم الفعالية أو المكان" value={newItem.title} onChange={e => setNewItem({ ...newItem, title: e.target.value })} className={inputCls} />
+            <div className="grid grid-cols-2 gap-2">
+              <select value={newItem.cityId} onChange={e => setNewItem({ ...newItem, cityId: e.target.value })} className={inputCls}>
+                {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <input placeholder="الحي" value={newItem.district} onChange={e => setNewItem({ ...newItem, district: e.target.value })} className={inputCls} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <select value={newItem.category} onChange={e => setNewItem({ ...newItem, category: e.target.value })} className={inputCls}>
+                {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <input type="number" min="0" placeholder="السعر (0 = مجاني)" value={newItem.price} onChange={e => setNewItem({ ...newItem, price: e.target.value })} className={inputCls} />
+            </div>
+            <textarea required rows={3} placeholder="الوصف" value={newItem.description} onChange={e => setNewItem({ ...newItem, description: e.target.value })} className={inputCls} />
+            <input placeholder="رابط الحجز (اختياري)" value={newItem.bookingUrl} onChange={e => setNewItem({ ...newItem, bookingUrl: e.target.value })} className={inputCls} />
+            <button type="submit" className="w-full bg-[#FF783D] hover:bg-[#e8672e] text-white font-bold py-3 rounded-xl text-sm">
+              نشر مباشر
+            </button>
+          </form>
+
+          <div className="lg:col-span-2 space-y-3">
+            {items.map(item => (
+              <div key={item.id} className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${cardBg}`}>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-sm">{item.title}</span>
+                    {item.isDemo && <span className="text-[10px] bg-amber-500/15 text-amber-600 px-2 py-0.5 rounded-full">تجريبي</span>}
+                    {item.status !== 'published' && <span className="text-[10px] bg-gray-500/20 text-gray-500 px-2 py-0.5 rounded-full">مخفي</span>}
+                  </div>
+                  <div className={`text-xs mt-1 ${mutedText}`}>
+                    {cities.find(c => c.id === item.cityId)?.name} • {item.isFree ? 'مجاني' : `${item.price} ر.س`} • تحديث: {item.lastUpdated}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => setItems(prev => prev.map(i => i.id === item.id ? { ...i, status: i.status === 'published' ? 'archived' : 'published' } : i))}
+                    className="p-2 rounded-lg border border-gray-300/30 hover:bg-gray-500/10 text-xs flex items-center gap-1"
+                  >
+                    {item.status === 'published' ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {item.status === 'published' ? 'إخفاء' : 'نشر'}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setItems(prev => prev.filter(i => i.id !== item.id));
+                      showToast('تم الحذف بنجاح');
+                    }}
+                    className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Requests Tab */}
+      {tab === 'requests' && (
+        <div className="space-y-3">
+          {organizerRequests.length === 0 ? (
+            <div className={`p-10 rounded-3xl border text-center text-sm ${cardBg} ${mutedText}`}>
+              لا توجد طلبات منظمين جديدة حالياً. جرّب إرسال طلب من صفحة «أضف فعاليتك».
+            </div>
+          ) : organizerRequests.map(req => (
+            <div key={req.id} className={`p-5 rounded-2xl border flex flex-col sm:flex-row justify-between gap-4 ${cardBg}`}>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="font-bold">{req.title}</span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                    req.status === 'approved' ? 'bg-emerald-500/15 text-emerald-500' :
+                    req.status === 'rejected' ? 'bg-red-500/15 text-red-500' : 'bg-amber-500/15 text-amber-500'
+                  }`}>
+                    {req.status === 'approved' ? 'مقبول' : req.status === 'rejected' ? 'مرفوض' : 'بانتظار المراجعة'}
+                  </span>
+                </div>
+                <p className={`text-xs ${mutedText}`}>{req.organization} • {req.organizerName} • {req.date}</p>
+                <p className="text-sm mt-2">{req.description}</p>
+              </div>
+              {req.status === 'pending' && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button onClick={() => approveRequest(req)} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-4 h-4" /> موافقة ونشر
+                  </button>
+                  <button onClick={() => setOrganizerRequests(prev => prev.map(r => r.id === req.id ? { ...r, status: 'rejected' } : r))} className="bg-red-500/15 text-red-500 px-4 py-2 rounded-xl text-xs font-bold">
+                    رفض
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Cities Tab */}
+      {tab === 'cities' && (
+        <div className={`p-6 rounded-3xl border space-y-5 ${cardBg}`}>
+          <div className="flex gap-2 max-w-md">
+            <input
+              placeholder="أضف مدينة جديدة في الشرقية..."
+              value={newCityName}
+              onChange={e => setNewCityName(e.target.value)}
+              className={inputCls}
+            />
+            <button
+              onClick={() => {
+                if (!newCityName.trim()) return;
+                setCities(prev => [...prev, {
+                  id: `city-${Date.now()}`, name: newCityName.trim(),
+                  description: `استكشف الفعاليات والأماكن في ${newCityName.trim()} بالمنطقة الشرقية.`,
+                  gradient: 'from-[#101B2B] to-[#243B55]', highlights: []
+                }]);
+                setNewCityName('');
+                showToast('تمت إضافة المدينة بنجاح');
+              }}
+              className="bg-[#FF783D] text-white px-5 py-2.5 rounded-xl text-sm font-bold shrink-0"
+            >
+              إضافة
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {cities.map(c => (
+              <div key={c.id} className="flex items-center gap-2 bg-[#FF783D]/10 border border-[#FF783D]/25 px-3 py-1.5 rounded-full text-sm font-semibold">
+                <span>{c.name}</span>
+                <button
+                  onClick={() => setCities(prev => prev.filter(x => x.id !== c.id))}
+                  className="text-red-500 hover:scale-110"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Feedback Tab */}
+      {tab === 'feedback' && (
+        <div className="space-y-3">
+          {feedbackList.length === 0 ? (
+            <div className={`p-10 rounded-3xl border text-center text-sm ${cardBg} ${mutedText}`}>
+              لا توجد ملاحظات مسجلة بعد.
+            </div>
+          ) : feedbackList.map(fb => (
+            <div key={fb.id} className={`p-5 rounded-2xl border ${cardBg}`}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold bg-[#FF783D]/15 text-[#FF783D] px-2.5 py-1 rounded-full">{fb.type}</span>
+                <span className="text-xs text-amber-400 font-bold">التقييم: {fb.rating}/5</span>
+              </div>
+              <p className="text-sm">{fb.message}</p>
+              <div className={`text-xs mt-2 ${mutedText}`}>{fb.email || 'بدون بريد'} • {fb.createdAt}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StatCard({ label, value, accent }) {
+  return (
+    <div className={`p-5 rounded-2xl border ${accent ? 'bg-[#FF783D] text-white border-transparent' : 'bg-[#101B2B] text-white border-[#243652]'}`}>
+      <div className="text-3xl font-bold mb-1">{value}</div>
+      <div className="text-xs opacity-85">{label}</div>
+    </div>
+  );
+}
